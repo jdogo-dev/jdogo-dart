@@ -35,7 +35,7 @@ jobs:
           path: spec
           token: ${{ secrets.SUBMODULES_TOKEN }}
           persist-credentials: false
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
