@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ['3.4', stable]
+        sdk: ['3.5', stable]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The shared fixtures: jdogo-spec at the commit the 'spec' submodule pins. jdogo-spec is private, so this

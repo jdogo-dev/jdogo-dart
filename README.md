@@ -23,7 +23,7 @@ dependencies:
     git: https://github.com/jdogo-dev/jdogo-dart.git
 ```
 
-Dart 3.4 or newer, on the Dart VM and Flutter for Android, iOS, macOS, Windows and Linux. No dependencies.
+Dart 3.5 or newer, on the Dart VM and Flutter for Android, iOS, macOS, Windows and Linux. No dependencies.
 
 ## Quick start
 
