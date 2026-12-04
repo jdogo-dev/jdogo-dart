@@ -129,6 +129,25 @@ void main() {
       }
     }
   });
+
+  // Expected strings are the Java codec's own output: a letter before a prefix digit is one UTF-16 unit (never
+  // half of 𝐀), the digit is any Unicode Nd ('٣', not '²'), a no-break space is not whitespace, and a non-empty
+  // value costs at least one token.
+  test('column choices match the Java codec byte for byte', () {
+    const cases = [
+      (['𝐀1', '𝐀2', '𝐀3'], '@c\n𝐀1\n𝐀2\n𝐀3'),
+      (['ab٣', 'ab٤', 'ab٥'], '@c^ab\n٣\n٤\n٥'),
+      (['xé²1', 'xé²2', 'xé²3'], '@c\nxé²1\nxé²2\nxé²3'),
+      (['é-', 'é-', 'é- '], '@c^é-\n""\n""\n '),
+      ([' é_', ' é_', ' ', ' '], '@c@" é_";" "\n0\n0\n1\n1'),
+    ];
+    for (final (col, want) in cases) {
+      final rows = [for (final c in col) {'c': c}];
+      final enc = jdogo.encode(rows);
+      expect(enc, want, reason: '$col');
+      expect(jdogo.decode(enc), rows);
+    }
+  });
 }
 
 // ------------------------------------------------------------------ random values aimed at the format's edges

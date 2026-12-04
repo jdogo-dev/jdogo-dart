@@ -151,7 +151,8 @@ String writeKey(String k) {
 // ------------------------------------------------------------------ token estimate
 
 /// The Java codec's calibrated token estimate over UTF-16 units: a run of ASCII digits costs 1 per 3,
-/// a run of letters 1 per 4 (at least 1), whitespace nothing, any other unit 1.
+/// a run of letters 1 per 4 (at least 1), whitespace nothing, any other unit 1; a non-empty value costs at
+/// least 1 in all.
 int tokenEstimate(String s) {
   var tokens = 0, i = 0;
   final n = s.length;
@@ -175,7 +176,8 @@ int tokenEstimate(String s) {
     }
     i = j;
   }
-  return tokens;
+  // As Java: a non-empty value costs at least one token (a lone space too).
+  return n == 0 ? 0 : (tokens < 1 ? 1 : tokens);
 }
 
 // ------------------------------------------------------------------ affixes
