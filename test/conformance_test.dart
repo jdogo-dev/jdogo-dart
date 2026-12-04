@@ -137,11 +137,14 @@ void main() {
     }
   });
 
-  // 80 inputs aimed at the 1.x and old typed readers, escapes, every document kind and the reader's errors.
-  // Expected values are what the Python and TypeScript SDKs read (test/read_edge_cases.json, generated from them).
-  test('read_edge_cases: the default reader agrees with Python and TypeScript', () {
-    final f = jdogo.parseJson(File('test/read_edge_cases.json').readAsStringSync());
-    for (final c in cases(f, 'cases')) {
+  // The shared reader edge cases (spec fixtures/read_edge_cases.json: 1.x text, escapes, every document kind, CRLF,
+  // malformed input), then test/read_edge_cases_extra.json: cases where the spec leaves the result open and this
+  // SDK reads as Python and TypeScript do (typed text, 1.x details, 1e-400).
+  test('read_edge_cases: shared cases, then the Python and TypeScript extras', () {
+    final local = jdogo.parseJson(File('test/read_edge_cases_extra.json').readAsStringSync());
+    final all = [...cases(fixture('read_edge_cases.json'), 'cases'), ...cases(local, 'cases')];
+    expect(all.length, greaterThanOrEqualTo(80));
+    for (final c in all) {
       final text = c['text'] as String;
       if (c['error'] == true) {
         expect(() => jdogo.read(text), throwsWith(null), reason: '${c['name']}');
