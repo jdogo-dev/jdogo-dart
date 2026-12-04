@@ -142,7 +142,9 @@ void main() {
       ([' é_', ' é_', ' ', ' '], '@c@" é_";" "\n0\n0\n1\n1'),
     ];
     for (final (col, want) in cases) {
-      final rows = [for (final c in col) {'c': c}];
+      final rows = [
+        for (final c in col) {'c': c}
+      ];
       final enc = jdogo.encode(rows);
       expect(enc, want, reason: '$col');
       expect(jdogo.decode(enc), rows);
