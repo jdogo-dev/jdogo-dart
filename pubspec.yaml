@@ -1,0 +1,15 @@
+name: jdogo
+description: >-
+  JDogo, a compact and lossless text format for JSON-like data, made for LLM prompts and APIs.
+  Implements JDogo spec 2.3.0, byte for byte with the Python, TypeScript and Java SDKs.
+version: 2.4.0
+homepage: https://jdogo.dev
+repository: https://github.com/jdogo-dev/jdogo-dart
+publish_to: none # remove when the package is released on pub.dev
+
+environment:
+  sdk: ^3.4.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
