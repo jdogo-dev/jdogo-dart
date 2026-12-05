@@ -1,5 +1,13 @@
 # Changelog
 
+
+## Unreleased
+
+Spec 2.3.2. No output changes for any value that encoded in 3.0.0.
+
+- **Security: expansion limit (spec 2.3.2 section 8).** Column constants, dictionary entries, prefixes, suffixes and `^` cells let a short document stand for far more data: 0.3 MB could read as 10 GB, and each repeated list or map was copied. `decode` now counts what these copy and throws `JDogoLimitException` past 50,000,000 characters (`maxExpansion`, `defaultMaxExpansion`).
+- **`JDogoException`:** one type for every reader error; `JDogoFormatException` and `JDogoLimitException` implement it, so `on JDogoException` catches both.
+- **`DateTime` encodes as ISO 8601** (`toIso8601String()`); it threw `ArgumentError` before.
 ## 3.0.0 (2026-12-05)
 
 The 3.0 names, the same in every JDogo SDK. The format does not change: the bytes are those of 2.4.0 (spec 2.3.1).

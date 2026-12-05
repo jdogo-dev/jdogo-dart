@@ -39,9 +39,17 @@ class Field {
   int? prev;
   Object? prevVal;
 
+  // Copy sizes (spec 2.3.2 rule 8.1): the text as written of the constant, each dictionary entry, the
+  // prefix plus suffix, and the cell that a '^' repeats.
+  int constSize = 0;
+  List<int> dictSizes = const [];
+  int affixSize = 0;
+  int prevSize = 0;
+
   void reset() {
     prev = null;
     prevVal = null;
+    prevSize = 0;
     for (final f in sub) {
       f.reset();
     }
