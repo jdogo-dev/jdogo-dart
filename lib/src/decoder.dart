@@ -16,13 +16,32 @@ class _Absent {
 }
 
 class _Cursor {
-  _Cursor(this.s, this.maxDepth, this.maxCollection);
+  _Cursor(this.s, this.maxDepth, this.maxCollection, [this.maxExpansion = defaultMaxExpansion]);
 
   final String s;
   final int maxDepth;
   final int maxCollection;
+  final int maxExpansion;
+  int expansion = 0;
   int p = 0;
   int depth = 0;
+
+  /// Counts a copied value (spec 2.3.2 rule 8.1) and fails past the expansion limit (rule 8.2).
+  void copy(int size) {
+    expansion += size;
+    if (expansion > maxExpansion) {
+      throw JDogoLimitException('Maximum expansion exceeded: more than $maxExpansion characters copied by '
+          "constants, dictionaries, prefixes, suffixes and '^' cells");
+    }
+  }
+
+  /// The length of s[start, end) without the spaces and tabs at its end (rule 8.1: text as written).
+  int writtenSize(int start, int end) {
+    while (end > start && (s.codeUnitAt(end - 1) == _sp || s.codeUnitAt(end - 1) == _tab)) {
+      end--;
+    }
+    return end - start;
+  }
 
   bool get eof => p >= s.length;
   int peek() => s.codeUnitAt(p);
@@ -312,23 +331,31 @@ extension on _Cursor {
         expect(_rbrace);
       case '=':
         p++;
-        final v = parseValue(false);
+        skipWs();
+        final start = p;
+        final v = parseValueRaw(false);
         if (identical(v, _absent)) fail('empty constant');
+        f.constSize = writtenSize(start, p);
+        skipWs();
         f
           ..kind = Kind.constant
           ..constVal = v;
       case '@':
         p++;
         final dict = <String>[];
+        final sizes = <int>[];
         while (true) {
           // Read like Java's readRaw: up to , ] } ; or the line end; ':' and brackets are text.
+          final start = p;
           dict.add(at(_quote) ? parseQuoted() : parseValueToken(false));
+          sizes.add(writtenSize(start, p));
           if (!at(_semi)) break;
           p++;
         }
         f
           ..kind = Kind.dict
-          ..dict = dict;
+          ..dict = dict
+          ..dictSizes = sizes;
       case '^' || '\$' || '+':
         parseModifiers(f);
     }
@@ -361,6 +388,7 @@ extension on _Cursor {
       }
       f.kind = Kind.affix;
       String val;
+      final affixStart = p;
       if (at(_quote)) {
         val = parseQuoted();
       } else {
@@ -371,6 +399,7 @@ extension on _Cursor {
         }
         val = _trimEnd(s.substring(start, p));
       }
+      f.affixSize += writtenSize(affixStart, p);
       if (mod == '^') {
         f.prefix = val;
       } else {
@@ -387,6 +416,7 @@ extension on _Cursor {
   bool parseFields(List<Field> fields, Map<String, Object?> target, bool started, bool inWrap) {
     for (final f in fields) {
       if (f.kind == Kind.constant) {
+        copy(f.constSize);
         target[f.name] = _copy(f.constVal); // each row gets its own copy of a list or map
         continue;
       }
@@ -473,12 +503,14 @@ extension on _Cursor {
         final tok = parseToken(inWrap);
         final idx = RegExp(r'^[0-9]+$').hasMatch(tok) ? int.tryParse(tok) : null;
         if (idx == null || idx >= f.dict.length) fail('dictionary index out of range: "$tok"');
+        copy(f.dictSizes[idx]);
         return f.dict[idx];
       case Kind.affix:
         if (at(_tilde)) {
           p++;
           return null;
         }
+        copy(f.affixSize);
         if (f.delta) return '${f.prefix}${runningValue(f, inWrap)}${f.suffix}';
         final mid = at(_quote) ? parseQuoted() : parseValueToken(inWrap);
         return '${f.prefix}$mid${f.suffix}';
@@ -499,12 +531,15 @@ extension on _Cursor {
       }
       if (q >= s.length || ',]};\n\r'.contains(s[q])) {
         p++;
+        copy(f.prevSize);
         return _copy(f.prevVal);
       }
     }
+    final cellStart = p;
     final v = parseValueRaw(inWrap); // parseFields has skipped the spaces before the cell
     if (!identical(v, _absent)) {
       f.prevVal = v;
+      f.prevSize = writtenSize(cellStart, p);
       skipWs();
     }
     return v;
@@ -629,11 +664,14 @@ bool _startsWithHeader(String s) {
 }
 
 /// Reads a JDogo document (which includes any JSON text). Empty or whitespace-only text reads as null.
-Object? decodeDocument(String text, {int maxDepth = defaultMaxDepth, int maxCollection = defaultMaxCollection}) {
+Object? decodeDocument(String text,
+    {int maxDepth = defaultMaxDepth,
+    int maxCollection = defaultMaxCollection,
+    int maxExpansion = defaultMaxExpansion}) {
   if (text.startsWith('\uFEFF')) text = text.substring(1); // a byte-order mark is not part of the document
   final s = text.replaceFirst(RegExp(r'[\r\n]+$'), '');
   if (!s.contains(RegExp(r'[^ \t\r\n]'))) return null; // empty or whitespace-only text reads as null
-  final c = _Cursor(s, maxDepth, maxCollection);
+  final c = _Cursor(s, maxDepth, maxCollection, maxExpansion);
   if (!_startsWithHeader(s)) {
     final v = c.parseValue(false, true);
     if (identical(v, _absent)) c.fail('empty value');

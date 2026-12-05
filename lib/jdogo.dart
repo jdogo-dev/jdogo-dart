@@ -1,6 +1,6 @@
 /// JDogo: a compact, lossless text format for JSON-like data, made for LLM prompts and APIs.
 ///
-/// This library implements JDogo spec 2.3.1 and writes the same bytes as the Python, TypeScript and
+/// This library implements JDogo spec 2.3.2 and writes the same bytes as the Python, TypeScript and
 /// Java SDKs on every shared conformance vector.
 ///
 /// ```dart
@@ -27,16 +27,18 @@ import 'src/value.dart';
 
 export 'src/value.dart'
     show
+        JDogoException,
         JDogoFormatException,
         JDogoLimitException,
         defaultMaxCollection,
         defaultMaxDepth,
+        defaultMaxExpansion,
         jdogoEquals,
         parseJson,
         toJson;
 
 /// The JDogo specification this library implements.
-const specVersion = '2.3.1';
+const specVersion = '2.3.2';
 
 /// The form [encode] writes, the same three in every JDogo SDK.
 enum Mode {
@@ -106,13 +108,18 @@ String encodeReadable(Object? value, {String? question, bool denseRows = false})
 /// With [documentOnly], it reads compact and readable documents and JSON only, as [decode] did in 2.x:
 /// typed and 1.x text throw [JDogoFormatException]. Use it for input that must be a document.
 Object? decode(String text,
-    {int maxDepth = defaultMaxDepth, int maxCollection = defaultMaxCollection, bool documentOnly = false}) {
-  if (documentOnly) return decodeDocument(text, maxDepth: maxDepth, maxCollection: maxCollection);
+    {int maxDepth = defaultMaxDepth,
+    int maxCollection = defaultMaxCollection,
+    int maxExpansion = defaultMaxExpansion,
+    bool documentOnly = false}) {
+  if (documentOnly) {
+    return decodeDocument(text, maxDepth: maxDepth, maxCollection: maxCollection, maxExpansion: maxExpansion);
+  }
   if (text.startsWith('\uFEFF')) text = text.substring(1);
-  final legacy = LegacyReader(maxDepth, maxCollection);
+  final legacy = LegacyReader(maxDepth, maxCollection, maxExpansion);
   if (text.trim().startsWith('!JDOGO/2')) return legacy.decodeTyped(text);
   try {
-    return decodeDocument(text, maxDepth: maxDepth, maxCollection: maxCollection);
+    return decodeDocument(text, maxDepth: maxDepth, maxCollection: maxCollection, maxExpansion: maxExpansion);
   } on JDogoFormatException {
     if (looksV1(text)) return legacy.decodeV1(text);
     rethrow;

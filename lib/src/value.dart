@@ -9,8 +9,14 @@ import 'dart:convert';
 
 import 'number.dart';
 
+/// Every exception the JDogo readers throw: [JDogoFormatException] for invalid text and
+/// [JDogoLimitException] for a safety limit. `on JDogoException` catches both.
+abstract interface class JDogoException implements Exception {
+  String get message;
+}
+
 /// Text that is not a valid JDogo document.
-class JDogoFormatException extends FormatException {
+class JDogoFormatException extends FormatException implements JDogoException {
   JDogoFormatException(super.message, [super.source, super.offset]);
 
   @override
@@ -19,9 +25,10 @@ class JDogoFormatException extends FormatException {
 
 /// A document nested deeper, or holding more items, than the reader allows; or a value nested deeper
 /// than the encoders write.
-class JDogoLimitException implements Exception {
+class JDogoLimitException implements JDogoException {
   JDogoLimitException(this.message);
 
+  @override
   final String message;
 
   @override
@@ -31,6 +38,10 @@ class JDogoLimitException implements Exception {
 /// The default limits of every JDogo reader: 64 levels of nesting, 100,000 items in one list.
 const int defaultMaxDepth = 64;
 const int defaultMaxCollection = 100000;
+
+/// The default number of characters a document may copy through column constants, dictionaries,
+/// prefixes, suffixes and '^' cells (spec 2.3.2 section 8).
+const int defaultMaxExpansion = 50000000;
 
 /// Checks that [value] is in the value model and nested at most [limit] levels deep, and returns it
 /// with its maps typed as `Map<String, Object?>`.
@@ -55,6 +66,8 @@ Object? normalize(Object? value, [int limit = defaultMaxDepth, int depth = 0]) {
     });
     return out;
   }
+  // A DateTime as ISO 8601, as its toJson() would be written by most Dart JSON code.
+  if (value is DateTime) return value.toIso8601String();
   // Anything with a toJson() method (json_serializable classes, for example).
   try {
     // ignore: avoid_dynamic_calls
