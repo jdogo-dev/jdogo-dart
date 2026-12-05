@@ -325,7 +325,10 @@ String _writeLeaf(Field f, Object? v, bool inWrap) {
   if (f.kind == Kind.affix) {
     if (v is! String) return '~';
     if (f.prefix.length + f.suffix.length > v.length) return writeRawString(v, inWrap);
-    return writeRawString(_inner(v, f.prefix, f.suffix), inWrap);
+    final mid = _inner(v, f.prefix, f.suffix);
+    // A bare leading '~' or '^' reads as null or ditto (spec 2.3 rule 7.2).
+    if (mid.startsWith('~') || mid.startsWith('^')) return quote(mid);
+    return writeRawString(mid, inWrap);
   }
   if (v is double && f.trimIntegral && wholeUnder1e15(v) && !(v == 0 && v.isNegative)) {
     return '${v.toInt()}';
@@ -452,8 +455,7 @@ String _writeHybridScalar(Object? v) {
   if (v is double) {
     if (!v.isFinite) return 'null';
     if (wholeUnder1e15(v)) return '${v.toInt()}';
-    return javaDouble(
-        v); // readable output keeps the leading zero (spec 2.1 rule 5.6): '.5' would read back as text here
+    return javaDouble(v); // a fraction keeps its leading zero: 0.5 reads as a number (spec 2.3 rule 7.4)
   }
   final s = v as String;
   final bare = s.isNotEmpty &&
