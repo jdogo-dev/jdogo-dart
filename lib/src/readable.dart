@@ -452,7 +452,8 @@ String _writeHybridScalar(Object? v) {
   if (v is double) {
     if (!v.isFinite) return 'null';
     if (wholeUnder1e15(v)) return '${v.toInt()}';
-    return dropLeadingZero(javaDouble(v));
+    return javaDouble(
+        v); // readable output keeps the leading zero (spec 2.1 rule 5.6): '.5' would read back as text here
   }
   final s = v as String;
   final bare = s.isNotEmpty &&
