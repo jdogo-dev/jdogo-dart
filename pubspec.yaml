@@ -5,7 +5,6 @@ description: >-
 version: 2.4.0
 homepage: https://jdogo.dev
 repository: https://github.com/jdogo-dev/jdogo-dart
-publish_to: none # remove when the package is released on pub.dev
 
 environment:
   sdk: ^3.5.0

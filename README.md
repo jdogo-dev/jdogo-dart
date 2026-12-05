@@ -15,12 +15,8 @@ This package implements **JDogo spec 2.3.0**. It writes the same bytes as the [P
 
 ## Install
 
-Not on pub.dev yet. Until it is, depend on the Git repository:
-
-```yaml
-dependencies:
-  jdogo:
-    git: https://github.com/jdogo-dev/jdogo-dart.git
+```sh
+dart pub add jdogo      # or: flutter pub add jdogo
 ```
 
 Dart 3.5 or newer, on the Dart VM and Flutter for Android, iOS, macOS, Windows and Linux. No dependencies.
