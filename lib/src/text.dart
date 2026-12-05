@@ -61,7 +61,9 @@ bool needsQuoteRaw(String s, bool inWrap, bool prefix) {
 /// Whether a string value must be quoted so it reads back as the same string.
 bool needsQuoteValue(String s, bool inWrap, bool top) {
   if (s.isEmpty || edgeSpace(s)) return true;
-  if (top && s.startsWith('@')) return true;
+  // At the top level, text a reader would take for something else (spec 2.3 rule 7.3): a document header, a
+  // byte-order mark (every reader drops it) or the typed marker.
+  if (top && (s.startsWith('@') || s.startsWith('\uFEFF') || s.startsWith('!JDOGO/'))) return true;
   for (final c in s.codeUnits) {
     if (unsafeChar(c, inWrap)) return true;
   }

@@ -153,4 +153,21 @@ void main() {
       }
     }
   });
+
+  test('round_trip_vectors: spec 2.3 section 7, written byte for byte and read back', () {
+    final f = fixture('round_trip_vectors.json');
+    for (final c in cases(f, 'encode')) {
+      final value = c['value'];
+      final text = switch (c['mode']) {
+        'compact' => jdogo.encode(value),
+        'readable' => jdogo.encodeReadable(value),
+        _ => jdogo.encodeValue(value),
+      };
+      expect(text, c['expected'], reason: '${c['name']}');
+      expect(jdogo.read(text), sameValue(value), reason: '${c['name']} (read back)');
+    }
+    for (final c in cases(f, 'decode')) {
+      expect(jdogo.read(c['text'] as String), sameValue(c['expected']), reason: '${c['name']}');
+    }
+  });
 }
