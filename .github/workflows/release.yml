@@ -1,0 +1,54 @@
+name: Release
+
+# Pushing a tag vX.Y.Z tests and publishes that version of the jdogo package to pub.dev, with pub.dev's
+# automated publishing (GitHub OIDC): no token is stored. On pub.dev, the package admin page must allow
+# publishing from GitHub Actions for jdogo-dev/jdogo-dart with the tag pattern v{{version}}, and require
+# the GitHub environment "release".
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Test and publish to pub.dev
+    runs-on: ubuntu-latest
+    # Publishing runs in the "release" environment: add required reviewers there so every release waits
+    # for an approval.
+    environment: release
+    permissions:
+      id-token: write   # pub.dev automated publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The shared fixtures: jdogo-spec at the commit the 'spec' submodule pins. jdogo-spec is private, so this
+      # step uses SUBMODULES_TOKEN, which needs read access to jdogo-spec only.
+      - name: Spec commit
+        id: spec
+        shell: bash
+        run: echo "sha=$(git ls-tree HEAD spec | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jdogo-dev/jdogo-spec
+          ref: ${{ steps.spec.outputs.sha }}
+          path: spec
+          token: ${{ secrets.SUBMODULES_TOKEN }}
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - name: Check the tag matches the package version
+        run: |
+          VERSION="$(sed -n 's/^version: //p' pubspec.yaml)"
+          [ "$VERSION" = "${GITHUB_REF_NAME#v}" ] || { echo "Tag $GITHUB_REF_NAME does not match pubspec $VERSION"; exit 1; }
+      - run: dart pub get
+      - name: Test
+        run: dart test
+      - name: Publish
+        run: dart pub publish --force
