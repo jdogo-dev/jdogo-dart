@@ -1,6 +1,6 @@
 /// JDogo: a compact, lossless text format for JSON-like data, made for LLM prompts and APIs.
 ///
-/// This library implements JDogo spec 2.3.0 and writes the same bytes as the Python, TypeScript and
+/// This library implements JDogo spec 2.3.1 and writes the same bytes as the Python, TypeScript and
 /// Java SDKs on every shared conformance vector.
 ///
 /// ```dart
@@ -35,7 +35,7 @@ export 'src/value.dart'
         toJson;
 
 /// The JDogo specification this library implements.
-const specVersion = '2.3.0';
+const specVersion = '2.3.1';
 
 /// The compact JDogo document for [value]: the lossless default format, the same bytes the other SDKs
 /// write. [read] or [decode] gives the value back.
