@@ -24,6 +24,7 @@ jobs:
     # for an approval.
     environment: release
     permissions:
+      contents: read    # a job-level block replaces the workflow's: without this the private repo can't be checked out
       id-token: write   # pub.dev automated publishing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
