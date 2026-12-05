@@ -42,13 +42,13 @@ Map<String, Object?> _run(String mode, String? item) {
       case 'timeencode':
         return {'ok': true, 'text': jdogo.encode(jdogo.parseJson(item), timeDeltas: true)};
       case 'reencode':
-        return {'ok': true, 'text': jdogo.encode(jdogo.decode(item))};
+        return {'ok': true, 'text': jdogo.encode(jdogo.decode(item, documentOnly: true))};
       case 'typedencode':
-        return {'ok': true, 'text': jdogo.encodeTyped(jdogo.parseJson(item))};
+        return {'ok': true, 'text': jdogo.encode(jdogo.parseJson(item), mode: jdogo.Mode.typed)};
       case 'decode':
-        return {'ok': true, 'json': jdogo.toJson(jdogo.decode(item))};
+        return {'ok': true, 'json': jdogo.toJson(jdogo.decode(item, documentOnly: true))};
       case 'typeddecode' || 'legacydecode':
-        return {'ok': true, 'json': jdogo.toJson(jdogo.read(item))};
+        return {'ok': true, 'json': jdogo.toJson(jdogo.decode(item))};
     }
     throw ArgumentError('unknown mode $mode');
   } catch (e) {
