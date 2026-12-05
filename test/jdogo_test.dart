@@ -35,6 +35,23 @@ void main() {
     expect(v[3], 7);
   });
 
+  test('a whole double beyond 2^53 reads back as the same number', () {
+    // Written as the digits 100000000000001000 (spec 2.3 rule 1.3), read back as an integer.
+    const x = 100000000000001000.0;
+    expect(jdogo.encode([x]), '[100000000000001000]');
+    expect(jdogo.jdogoEquals(jdogo.decode(jdogo.encode([x])), [x]), isTrue);
+    expect(jdogo.jdogoEquals(double.infinity, BigInt.parse('1' * 400)), isFalse);
+  });
+
+  test('record lines keep the leading zero, so fractions read back as numbers', () {
+    final rows = [
+      {'A': 0.5},
+      {'A': 0.5},
+    ];
+    expect(jdogo.encodeReadable(rows), '@:A\n0.5\n0.5');
+    expect(jdogo.decode(jdogo.encodeReadable(rows)), rows);
+  });
+
   test('strings read back unchanged in every mode', () {
     for (final s in [
       '',

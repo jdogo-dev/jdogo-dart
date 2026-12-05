@@ -261,10 +261,10 @@ int compareNumbers(Object a, Object b) {
 
 BigInt _big(Object v) => v is BigInt ? v : BigInt.from(v as int);
 
+/// An integer and a double compare as doubles: the double 1.00000000000001e17 is written as the digits
+/// 100000000000001000 (spec 2.3 rule 1.3), which read back as an integer that rounds to that same double.
 int _compareWithInteger(double d, BigInt i) {
-  if (d.isInfinite) return d > 0 ? 1 : -1;
-  final c = BigInt.from(d).compareTo(i); // BigInt.from truncates exactly
-  if (c != 0) return c;
-  final frac = d - d.truncateToDouble();
-  return frac == 0 ? 0 : (frac > 0 ? 1 : -1);
+  if (d.isInfinite) return d > 0 ? 1 : -1; // beyond every integer, even one too large for a double
+  final x = i.toDouble();
+  return d == x ? 0 : (d < x ? -1 : 1);
 }
