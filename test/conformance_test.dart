@@ -69,7 +69,7 @@ void main() {
     for (final vec in cases(fixture('conformance_tests.json'))) {
       final data = vec['data'];
       expect(jdogo.decode(jdogo.encode(data)), sameValue(data), reason: '${vec['id']}');
-      expect(jdogo.read(jdogo.encodeTyped(data)), sameValue(data), reason: '${vec['id']} typed');
+      expect(jdogo.decode(jdogo.encode(data, mode: jdogo.Mode.typed)), sameValue(data), reason: '${vec['id']} typed');
     }
   });
 
@@ -114,9 +114,9 @@ void main() {
     for (final c in cases(fixture('read_vectors.json'), 'cases')) {
       final text = c['text'] as String;
       if (c['expected'] == 'error') {
-        expect(() => jdogo.read(text), throwsWith(null), reason: '${c['name']}');
+        expect(() => jdogo.decode(text), throwsWith(null), reason: '${c['name']}');
       } else {
-        expect(jdogo.read(text), sameValue(c['expected']), reason: '${c['name']}');
+        expect(jdogo.decode(text), sameValue(c['expected']), reason: '${c['name']}');
       }
     }
   });
@@ -147,9 +147,9 @@ void main() {
     for (final c in all) {
       final text = c['text'] as String;
       if (c['error'] == true) {
-        expect(() => jdogo.read(text), throwsWith(null), reason: '${c['name']}');
+        expect(() => jdogo.decode(text), throwsWith(null), reason: '${c['name']}');
       } else {
-        expect(jdogo.read(text), sameValue(c['expected']), reason: '${c['name']}');
+        expect(jdogo.decode(text), sameValue(c['expected']), reason: '${c['name']}');
       }
     }
   });
@@ -164,10 +164,10 @@ void main() {
         _ => jdogo.encodeValue(value),
       };
       expect(text, c['expected'], reason: '${c['name']}');
-      expect(jdogo.read(text), sameValue(value), reason: '${c['name']} (read back)');
+      expect(jdogo.decode(text), sameValue(value), reason: '${c['name']} (read back)');
     }
     for (final c in cases(f, 'decode')) {
-      expect(jdogo.read(c['text'] as String), sameValue(c['expected']), reason: '${c['name']}');
+      expect(jdogo.decode(c['text'] as String), sameValue(c['expected']), reason: '${c['name']}');
     }
   });
 }

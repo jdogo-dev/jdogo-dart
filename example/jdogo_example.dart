@@ -13,7 +13,7 @@ void main() {
   // 1,Customer 1,pending,25
   // ...
 
-  final back = jdogo.read(text) as List;
+  final back = jdogo.decode(text) as List;
   print(jdogo.jdogoEquals(orders, back)); // true
 
   print(jdogo.encodeReadable({'name': 'Ana', 'score': 0.5}));
