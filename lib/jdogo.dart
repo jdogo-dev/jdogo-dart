@@ -10,7 +10,8 @@
 ///   {'id': 1, 'name': 'Ana', 'city': 'Paris'},
 ///   {'id': 2, 'name': 'Bo', 'city': 'Oslo'},
 /// ]); // '@id,name,city\n1,Ana,Paris\n2,Bo,Oslo'
-/// final rows = jdogo.read(text); // the same list
+/// final rows = jdogo.decode(text); // the same list
+/// jdogo.encode(rows, mode: jdogo.Mode.readable); // full keys and values, for logs
 /// ```
 ///
 /// Values are `null`, `bool`, `String`, `int`, `BigInt` (integers beyond 64 bits), `double`, `List`
@@ -37,19 +38,47 @@ export 'src/value.dart'
 /// The JDogo specification this library implements.
 const specVersion = '2.3.1';
 
-/// The compact JDogo document for [value]: the lossless default format, the same bytes the other SDKs
-/// write. [read] or [decode] gives the value back.
+/// The form [encode] writes, the same three in every JDogo SDK.
+enum Mode {
+  /// The smallest lossless text (the default).
+  compact,
+
+  /// Full key names and values, for logs and prompts ([encodeReadable] without its options).
+  readable,
+
+  /// The compact text after a '!JDOGO/2 @doc' line.
+  typed,
+}
+
+/// The JDogo text for [value], by default the compact document: the lossless default format, the same
+/// bytes the other SDKs write. [mode] picks [Mode.readable] or [Mode.typed]. [decode] gives the value
+/// back.
 ///
 /// With [timeDeltas], columns of canonical UTC timestamps ('2026-11-01T08:05:51Z', or with exactly
 /// three fraction digits) are written as '+t' / '+t3' differences (spec 2.2). Readers that only know
-/// spec 2.1 reject such documents, so turn it on once every reader is on 2.2.
+/// spec 2.1 reject such documents, so turn it on once every reader is on 2.2. It works with
+/// [Mode.compact] only; with another mode it throws [ArgumentError].
 ///
 /// Throws [JDogoLimitException] for a value nested deeper than [defaultMaxDepth] levels, which no
 /// reader would accept, and [ArgumentError] for a value that is not JSON-like.
-String encode(Object? value, {bool timeDeltas = false}) => encodeCompact(normalize(value), timeDeltas: timeDeltas);
+String encode(Object? value, {Mode mode = Mode.compact, bool timeDeltas = false}) {
+  if (timeDeltas && mode != Mode.compact) {
+    throw ArgumentError.value(mode, 'mode', 'timeDeltas works with Mode.compact only');
+  }
+  switch (mode) {
+    case Mode.compact:
+      return encodeCompact(normalize(value), timeDeltas: timeDeltas);
+    case Mode.readable:
+      return encodeReadableText(normalize(value));
+    case Mode.typed:
+      final text = encodeCompact(normalize(value));
+      return value == null ? '$typedV1Header\nnull' : '$typedDocMarker\n$text';
+  }
+}
 
 /// Typed JDogo: the line '!JDOGO/2 @doc' followed by the compact document. null is written as
 /// '!JDOGO/2 @mode TYPED' and a line 'null', as Java writes it.
+@Deprecated('Use encode(value, mode: Mode.typed). Kept until 3.1.')
 String encodeTyped(Object? value, {bool timeDeltas = false}) {
   final text = encode(value, timeDeltas: timeDeltas);
   return value == null ? '$typedV1Header\nnull' : '$typedDocMarker\n$text';
@@ -69,16 +98,16 @@ String encodeValue(Object? value) => writeInline(normalize(value), false, true);
 String encodeReadable(Object? value, {String? question, bool denseRows = false}) =>
     encodeReadableText(normalize(value), question: question, denseRows: denseRows);
 
-/// Reads a JDogo document, which includes any JSON text. Empty or whitespace-only text reads as null.
-/// Text that is not a valid document throws [JDogoFormatException]; [decode] never falls back to a
-/// looser reading. Use [read] to also accept typed JDogo and text written by JDogo 1.x.
-Object? decode(String text, {int maxDepth = defaultMaxDepth, int maxCollection = defaultMaxCollection}) =>
-    decodeDocument(text, maxDepth: maxDepth, maxCollection: maxCollection);
-
-/// The default reader (spec 2.1 section 10): ignores a byte-order mark, reads typed JDogo ('!JDOGO/2')
-/// and documents, and reads text as JDogo 1.x only when it is not a valid document and carries a 1.x
-/// marker. Anything else that does not parse throws the document reader's [JDogoFormatException].
-Object? read(String text, {int maxDepth = defaultMaxDepth, int maxCollection = defaultMaxCollection}) {
+/// Reads JDogo text, the same in every JDogo SDK: compact, readable and typed ('!JDOGO/2') text, any
+/// JSON, and text written by JDogo 1.x when it is not a valid document and carries a 1.x marker (spec
+/// 2.1 section 10). A byte-order mark is ignored and empty or whitespace-only text reads as null. Invalid
+/// text throws [JDogoFormatException], a limit [JDogoLimitException]; [decode] never makes up values.
+///
+/// With [documentOnly], it reads compact and readable documents and JSON only, as [decode] did in 2.x:
+/// typed and 1.x text throw [JDogoFormatException]. Use it for input that must be a document.
+Object? decode(String text,
+    {int maxDepth = defaultMaxDepth, int maxCollection = defaultMaxCollection, bool documentOnly = false}) {
+  if (documentOnly) return decodeDocument(text, maxDepth: maxDepth, maxCollection: maxCollection);
   if (text.startsWith('\uFEFF')) text = text.substring(1);
   final legacy = LegacyReader(maxDepth, maxCollection);
   if (text.trim().startsWith('!JDOGO/2')) return legacy.decodeTyped(text);
@@ -89,3 +118,8 @@ Object? read(String text, {int maxDepth = defaultMaxDepth, int maxCollection = d
     rethrow;
   }
 }
+
+/// [decode], under its 2.x name.
+@Deprecated('Use decode, which reads the same text since 3.0. Kept until 3.1.')
+Object? read(String text, {int maxDepth = defaultMaxDepth, int maxCollection = defaultMaxCollection}) =>
+    decode(text, maxDepth: maxDepth, maxCollection: maxCollection);

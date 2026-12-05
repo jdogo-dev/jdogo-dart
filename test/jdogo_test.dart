@@ -122,9 +122,9 @@ void main() {
   });
 
   test('typed JDogo, and the old typed layout', () {
-    expect(jdogo.encodeTyped(null), '!JDOGO/2 @mode TYPED\nnull');
-    expect(jdogo.encodeTyped({'a': 1}), '!JDOGO/2 @doc\n{a:1}');
-    expect(jdogo.read('!JDOGO/2 @mode TYPED\n@fields id:int32,name:string\n1|Ana\n2|B\\|o'), [
+    expect(jdogo.encode(null, mode: jdogo.Mode.typed), '!JDOGO/2 @mode TYPED\nnull');
+    expect(jdogo.encode({'a': 1}, mode: jdogo.Mode.typed), '!JDOGO/2 @doc\n{a:1}');
+    expect(jdogo.decode('!JDOGO/2 @mode TYPED\n@fields id:int32,name:string\n1|Ana\n2|B\\|o'), [
       {'id': 1, 'name': 'Ana'},
       {'id': 2, 'name': 'B|o'},
     ]);
@@ -138,9 +138,9 @@ void main() {
         jdogo.encode(v),
         jdogo.encode(v, timeDeltas: true),
         jdogo.encodeReadable(v),
-        jdogo.encodeTyped(v),
+        jdogo.encode(v, mode: jdogo.Mode.typed),
       ]) {
-        final back = jdogo.read(text);
+        final back = jdogo.decode(text);
         expect(jdogo.jdogoEquals(v, back), isTrue,
             reason: 'value ${jdogo.toJson(v)}\nwritten $text\nread ${jdogo.toJson(back)}');
       }
