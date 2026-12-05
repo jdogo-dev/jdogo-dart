@@ -531,7 +531,8 @@ extension on _Cursor {
     if (eof) fail('missing value');
     final c = peek();
     if (c == _quote) return parseQuoted();
-    if (!denseCell && (c == _lbrace || c == _lbr)) return parseValue(false);
+    // Ends at the bracket: the space after it separates the next field (spec 2.3 rule 7.1).
+    if (!denseCell && (c == _lbrace || c == _lbr)) return parseValueRaw(false);
     final start = p;
     while (!eof) {
       final x = peek();
