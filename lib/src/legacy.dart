@@ -26,10 +26,11 @@ bool looksV1(String text) {
 }
 
 class LegacyReader {
-  LegacyReader(this.maxDepth, this.maxCollection);
+  LegacyReader(this.maxDepth, this.maxCollection, [this.maxExpansion = defaultMaxExpansion]);
 
   final int maxDepth;
   final int maxCollection;
+  final int maxExpansion;
 
   void _checkSize(int n) {
     if (n > maxCollection) throw JDogoLimitException('Collection size $n exceeds the maximum of $maxCollection');
@@ -47,7 +48,7 @@ class LegacyReader {
     final lines = _lines(s);
     if (!lines.skip(1).any((l) => l.contains('|'))) {
       try {
-        return decodeDocument(s, maxDepth: maxDepth, maxCollection: maxCollection);
+        return decodeDocument(s, maxDepth: maxDepth, maxCollection: maxCollection, maxExpansion: maxExpansion);
       } on FormatException {
         // not a document: read it as 1.x rows below
       }
@@ -170,7 +171,8 @@ class LegacyReader {
   Object? decodeTyped(String text) {
     for (final marker in ['$typedDocMarker\n', '$typedDocMarker\r\n']) {
       if (text.startsWith(marker)) {
-        return decodeDocument(text.substring(marker.length), maxDepth: maxDepth, maxCollection: maxCollection);
+        return decodeDocument(text.substring(marker.length),
+            maxDepth: maxDepth, maxCollection: maxCollection, maxExpansion: maxExpansion);
       }
     }
     var s = text.trim();
