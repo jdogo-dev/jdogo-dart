@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/packages/jdogo"><img src="https://img.shields.io/pub/v/jdogo.svg?style=flat-square&label=pub.dev&color=2563eb" alt="pub.dev"></a>
-  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.5%2B%20%7C%20Flutter-0f172a?style=flat-square" alt="Dart 3.5+"></a>
+  <a href="https://pub.dev/packages/jdogo"><img src="https://img.shields.io/pub/v/jdogo.svg?style=flat-square&logo=dart&logoColor=white&label=pub.dev&color=0175c2" alt="pub.dev"></a>
+  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.5%2B%20%7C%20Flutter-02569b?style=flat-square&logo=flutter&logoColor=white" alt="Dart 3.5+"></a>
   <a href="https://github.com/jdogo-dev/jdogo-spec"><img src="https://img.shields.io/badge/spec-2.3.2-0f172a?style=flat-square" alt="Spec 2.3.2"></a>
   <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/license-Apache--2.0-10b981?style=flat-square" alt="Apache-2.0"></a>
   <a href="https://jdogo.dev/docs/sdk/dart"><img src="https://img.shields.io/badge/docs-jdogo.dev-f5b700?style=flat-square" alt="Docs"></a>
