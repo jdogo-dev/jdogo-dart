@@ -1,54 +1,40 @@
-<p align="center"><a href="https://jdogo.dev"><img src="https://jdogo.dev/assets/readme/hero.svg" alt="The same five records cost 121 tokens as JSON, 83 as TOON and 67 as JDogo" width="100%"></a></p>
+<p align="center">
+  <a href="https://jdogo.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://jdogo.dev/assets/readme/hero-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="https://jdogo.dev/assets/readme/hero-light.svg">
+      <img alt="JDogo: 67 tokens vs TOON 83 and JSON 121 for the same five records" src="https://jdogo.dev/assets/readme/hero.svg" width="100%">
+    </picture>
+  </a>
+</p>
 
-# JDogo for Dart and Flutter
+<p align="center">
+  <a href="https://pub.dev/packages/jdogo"><img src="https://img.shields.io/pub/v/jdogo.svg?style=flat-square&label=pub.dev&color=2563eb" alt="pub.dev"></a>
+  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.5%2B%20%7C%20Flutter-0f172a?style=flat-square" alt="Dart 3.5+"></a>
+  <a href="https://github.com/jdogo-dev/jdogo-spec"><img src="https://img.shields.io/badge/spec-2.3.2-0f172a?style=flat-square" alt="Spec 2.3.2"></a>
+  <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/license-Apache--2.0-10b981?style=flat-square" alt="Apache-2.0"></a>
+  <a href="https://jdogo.dev/docs/sdk/dart"><img src="https://img.shields.io/badge/docs-jdogo.dev-f5b700?style=flat-square" alt="Docs"></a>
+</p>
 
-[![pub.dev](https://img.shields.io/pub/v/jdogo.svg)](https://pub.dev/packages/jdogo)
-[![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Spec](https://img.shields.io/badge/spec-2.3.2-2e44d6.svg)](https://github.com/jdogo-dev/jdogo-spec)
-[![Docs](https://img.shields.io/badge/docs-jdogo.dev-orange.svg)](https://jdogo.dev/docs/sdks)
+<p align="center">
+  <strong>JDogo for Dart & Flutter</strong> — Smaller payloads over mobile networks, half the LLM tokens, zero dependencies.<br>
+  Android, iOS, macOS, Windows, Linux, and Web · Byte-identical across 11 languages · Dart 3.5+.
+</p>
 
-JDogo is a compact, lossless text format for JSON-like data, made for LLM prompts and APIs. A list of objects becomes a table whose structure appears once, in a header, and the rows hold only values:
+<p align="center">
+  <a href="https://jdogo.dev/playground"><strong>Playground</strong></a> ·
+  <a href="https://jdogo.dev/docs/sdk/dart">Dart Docs</a> ·
+  <a href="https://jdogo.dev/benchmarks">Benchmarks</a> ·
+  <a href="https://jdogo.dev/docs/sdks">All 11 Languages</a>
+</p>
 
-```text
-@id+,customer,status,total
-1001,Customer 0,shipped,20
-1,Customer 1,pending,25
-1,Customer 2,shipped,30
-```
+---
 
-`id+` stores each id as the difference from the one above.
+## Install & Quick Start
 
-This package implements **JDogo spec 2.3.2**. It writes the same bytes as the [Java](https://github.com/jdogo-dev/jdogo-java), [Python](https://github.com/jdogo-dev/jdogo-python), [TypeScript](https://github.com/jdogo-dev/jdogo-js), [Go](https://github.com/jdogo-dev/jdogo-go), [Rust](https://github.com/jdogo-dev/jdogo-rust), [C#](https://github.com/jdogo-dev/jdogo-csharp), [Swift](https://github.com/jdogo-dev/jdogo-swift), [PHP](https://github.com/jdogo-dev/jdogo-php) and [Ruby](https://github.com/jdogo-dev/jdogo-ruby) SDKs on every shared vector in [jdogo-spec](https://github.com/jdogo-dev/jdogo-spec), and reads everything they write.
-
-**[Try it on your own data in the playground →](https://jdogo.dev/playground)** · [Docs for Dart and Flutter](https://jdogo.dev/docs/sdk/dart) · [Benchmarks](https://jdogo.dev/benchmarks) · [Every SDK](https://jdogo.dev/docs/sdks)
-
-## Why JDogo
-
-| | Measured |
-|---|---|
-| **Fewer tokens** | −53% prompt tokens against JSON, −30% against TOON 4.4, on 60 production payloads (o200k) |
-| **Smaller on the wire** | 66% fewer bytes than minified JSON on 200 test payloads, 31% fewer after gzip and 21% smaller than Avro after gzip |
-| **Lossless** | 200 of 200 round trips exact: key order, integers beyond 64 bits, every decimal digit, `null` kept apart from a missing value |
-| **No schema to share** | Each document carries its own header, so a new field is a new column; Avro with an inferred schema kept 161 of the same 200 |
-| **Same accuracy for models** | Five current models answered table questions about as well from JDogo as from JSON (364 vs 369 of 370, not a significant difference), with 40% fewer input tokens |
-| **One format, eleven languages** | Every SDK writes the same bytes and reads every other's output, checked by shared vectors and cross-language fuzzing on every build |
-| **Safe to adopt** | Any JSON is valid JDogo, so a reader accepts both and you can switch one service at a time |
-
-## Where it fits
-
-- **LLM prompts and agent tool results.** Encode rows before they go into a prompt: the model reads them as accurately as JSON, for about half the tokens.
-- **APIs between services.** Send the body as `Content-Type: application/jdogo` to clients that ask for it with `Accept: application/jdogo`, and keep JSON for the rest. A Dart and Flutter service can talk to Python, TypeScript, Java or any other JDogo SDK.
-- **Queues, logs and files.** Event batches, telemetry and exports shrink the most: in the benchmark, a Kafka batch is 88% smaller than JSON and a 500-point time series 85% smaller, still 50% and 59% smaller after gzip.
-
-## Install
-
-```sh
+```bash
 dart pub add jdogo      # or: flutter pub add jdogo
 ```
-
-Dart 3.5 or newer, on the Dart VM and Flutter for Android, iOS, macOS, Windows and Linux. No dependencies.
-
-## Quick start
 
 ```dart
 import 'package:jdogo/jdogo.dart' as jdogo;
@@ -61,30 +47,59 @@ final text = jdogo.encode([
 // 1001,shipped,20
 // 1002,pending,25.5
 
-final rows = jdogo.decode(text) as List; // the same list of maps, keys in order
+final rows = jdogo.decode(text) as List; // exact list of maps, keys in order
 ```
 
-Objects with a `toJson()` method (for example `json_serializable` classes) are written as what `toJson()` returns.
+Objects with a `toJson()` method (including `json_serializable` and `DateTime` as ISO-8601) encode directly.
 
-## Modes
+---
 
-| Function | Writes | Spec |
-|---|---|---|
-| `encode(v)` | The compact document: column differences (`id+`), dictionaries (`status@a;b`), shared prefixes and suffixes (`email$@example.com`), constants (`n=42`), ditto marks (`^`). The default, lossless format. | 2.0, 2.3 |
-| `encode(v, timeDeltas: true)` | The same, with columns of UTC timestamps stored as differences (`ts+t`, `ts+t3`). Readers on spec 2.1 reject them, so turn it on once every reader is on 2.2. | 2.2 |
-| `encode(v, mode: Mode.readable)` | Readable JDogo: full keys and values, no differences or dictionaries; wide sparse rows as `@:` record lines. Larger, but easy to read in logs and prompts. `encodeReadable(v, question: q, denseRows: true)` matches the other SDKs' prompt encoder. | 2.3 §3 |
-| `encode(v, mode: Mode.typed)` | Typed JDogo: a line `!JDOGO/2 @doc`, then the compact document. | 2.0 §8 |
-| `encodeValue(v)` | One value on one line, readable on its own (a context value, a tool payload). | 2.1 §2 |
+## Why Dart & Flutter apps use JDogo
 
-| Function | Reads |
-|---|---|
-| `decode(text)` | Everything, as in every JDogo SDK (spec 2.1 §10): ignores a byte-order mark, reads compact, readable and typed JDogo and any JSON, and falls back to the JDogo 1.x reader only when the text is not a valid document and carries a 1.x marker. |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://jdogo.dev/assets/readme/wire-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://jdogo.dev/assets/readme/wire-light.svg">
+    <img alt="Wire size after gzip across 200 payloads: JDogo 332 KB vs Avro 417 KB vs JSON 480 KB" src="https://jdogo.dev/assets/readme/wire.svg" width="100%">
+  </picture>
+</p>
 
-The 3.0 names are the same in every JDogo SDK: `encode` with a `mode` and `decode`. `read` and `encodeTyped` still work but are deprecated until 3.1 (`read` is now `decode`). In 2.x `decode` read documents and JSON only; it now also reads typed and 1.x text, and `decode(text, documentOnly: true)` keeps the 2.x behaviour. `timeDeltas` with a mode other than `Mode.compact` throws an `ArgumentError`.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://jdogo.dev/assets/readme/sdk-speed-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://jdogo.dev/assets/readme/sdk-speed-light.svg">
+    <img alt="JDogo 3.0.1 codec throughput across all 10 SDKs" src="https://jdogo.dev/assets/readme/sdk-speed.svg" width="100%">
+  </picture>
+</p>
 
-Malformed text throws a `JDogoFormatException` (a `FormatException`) with the offset; readers never invent values such as nulls for missing cells. Documents nested deeper than 64 levels or with more than 100,000 items in one list throw a `JDogoLimitException` (change the limits with `maxDepth:` and `maxCollection:`). The encoders refuse values nested deeper than 64 levels, so they never write text a reader would reject.
+- **−53.6% LLM prompt tokens** vs. minified JSON and **−30.9%** vs. TOON 4.4 (`o200k`).
+- **−66.0% raw bytes** and **−30.8% after gzip** vs. minified JSON—ideal for bandwidth-sensitive Flutter apps talking to Python, Go, Rust, or Java backends.
+- **200/200 lossless round trips** with `BigInt` support and zero migration (any JSON is valid JDogo).
+- **14.1 MB/s encode · 26.8 MB/s decode** on Dart AOT.
 
-## Values
+---
+
+## Modes, timestamps & security limits
+
+```dart
+// Readable mode or delta-encoded UTC timestamps (+t / +t3):
+final logs = jdogo.encode(events, timeDeltas: true);
+final readable = jdogo.encode(events, mode: jdogo.Mode.readable);
+
+// Safe by default (Spec 2.3.2): depth <= 64, collection <= 100k, expansion <= 50M chars
+final data = jdogo.decode(untrusted, maxExpansion: 50000000);
+```
+
+Full API & examples: **[jdogo.dev/docs/sdk/dart](https://jdogo.dev/docs/sdk/dart)**.
+
+---
+
+## Not in this release
+
+This package is the codec. The AI helpers of the other SDKs (`ask()` and compute, the prompt builder and its instructions, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included.
+
+<details>
+<summary><strong>Values and type mapping</strong></summary>
 
 | JSON | Dart |
 |---|---|
@@ -102,29 +117,19 @@ Numbers follow the spec: a whole double below 10^15 is written as an integer, ot
 
 **Web:** on Flutter web and `dart compile js`, Dart has one number type, as JavaScript does: `5.0` and `5` are the same value, and integers beyond 2^53 lose precision unless they are `BigInt`. The package works there, but byte-for-byte output is tested on the Dart VM only.
 
-## Not in this release
+</details>
 
-This package is the codec. The AI helpers of the other SDKs (`ask()` and compute, the prompt builder and its instructions, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included.
-
-## Learn more
-
-- [Dart and Flutter on jdogo.dev](https://jdogo.dev/docs/sdk/dart): install, types, options, limits and errors
-- [Service-to-service transfer](https://jdogo.dev/docs/use-transfer): measurements, setup and rollout
-- [Format guide](https://jdogo.dev/docs/format) and the [specification](https://github.com/jdogo-dev/jdogo-spec)
-- [Benchmarks](https://jdogo.dev/benchmarks): every payload, format and model, from recorded runs
-- [Playground](https://jdogo.dev/playground): paste your own data and compare formats
-
-## Development
+<details>
+<summary><strong>Development & testing</strong></summary>
 
 ```bash
-git submodule update --init   # the shared fixtures, in spec/
-dart pub get
-dart analyze
-dart test                     # every codec vector in spec/fixtures, byte for byte
+git clone --recurse-submodules https://github.com/jdogo-dev/jdogo-dart
+cd jdogo-dart
+dart test
 ```
 
-`JDOGO_SPEC_DIR` points the tests at another checkout of jdogo-spec. `tool/bench.dart` and `tool/fuzz_bridge.dart` are the Dart sides of the cross-language benchmark (`scripts/bench_codecs.py`) and of the cross-language fuzzers in the jdogo hub (`scripts/fuzz_codecs.py --sdks java,py,ts,dart`).
+</details>
 
 ## License
 
-Apache 2.0
+[Apache-2.0](LICENSE)
