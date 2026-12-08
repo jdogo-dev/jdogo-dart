@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pub.dev/packages/jdogo"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/pubdev.svg" alt="pub.dev v3.0.1"></a>
+  <a href="https://pub.dev/packages/jdogo"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/pubdev.svg" alt="pub.dev v3.0.2"></a>
   <a href="https://dart.dev"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/dart-ver.svg" alt="Dart 3.5+ | Flutter"></a>
   <a href="https://github.com/jdogo-dev/jdogo-spec"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/spec.svg" alt="Spec 2.3.2"></a>
   <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/license.svg" alt="Apache-2.0"></a>
