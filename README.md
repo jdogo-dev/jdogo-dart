@@ -118,6 +118,8 @@ verifyResult(expr, rows, result.value); // 'passed', 'mismatch: ...' or 'not che
 
 A total that no number holds exactly comes back as its digits in a `String`; Infinity or NaN in an aggregate is an error ("out of range").
 
+`formatComputePrompt(question, rows, view: ComputeView.full)` puts the rows themselves in the prompt, as readable JDogo, instead of the schema card: more input tokens, but the model sees the values.
+
 ---
 
 ## Not in this release
