@@ -70,8 +70,9 @@ void main() {
               expect(jdogo.jdogoEquals(res.value, exp['value']), isTrue,
                   reason: '[$name] value on $expr: expected ${exp['value']}, got ${res.value}');
             }
-            if (exp.containsKey('matched_rows'))
+            if (exp.containsKey('matched_rows')) {
               expect(res.matchedRows, exp['matched_rows'], reason: '[$name] matched_rows');
+            }
             if (exp.containsKey('row_refs')) {
               expect(jdogo.jdogoEquals(res.rowRefs, exp['row_refs']), isTrue,
                   reason: '[$name] row_refs: expected ${exp['row_refs']}, got ${res.rowRefs}');

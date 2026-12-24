@@ -1055,8 +1055,9 @@ ComputeResult _evaluateRatio(_Ratio r, List<Object?> data, bool withRefs) {
     denValue = den.value;
   }
   for (final v in [num.value, denValue]) {
-    if (!_isNum(v))
+    if (!_isNum(v)) {
       return _fail('${r.name} needs numeric parts, got ${jsonEncode(v, toEncodable: (o) => o.toString())}');
+    }
   }
   if (_cmp(denValue!, 0) == 0) return _fail('${r.name}: the denominator is 0');
   final value = _toDouble(num.value!) / _toDouble(denValue);
