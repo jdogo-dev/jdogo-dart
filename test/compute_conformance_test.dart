@@ -44,7 +44,7 @@ void main() {
   final vectors = (fixture('compute_vectors.json') as List).cast<Json>();
 
   test('the spec has every compute vector', () {
-    expect(vectors.length, greaterThanOrEqualTo(210));
+    expect(vectors.length, greaterThanOrEqualTo(218));
   });
 
   for (final v in vectors) {
@@ -201,6 +201,22 @@ void main() {
       expect(runCompute('sum(v)', rows).value, 10999999999999989);
       expect(verifyResult('sum(v)', rows, 10999999999999989), 'passed');
       expect(verifyResult('sum(v)', rows, 10999999999999988.0), startsWith('mismatch'));
+    });
+
+    test('group scores and the check use exact totals', () {
+      final rows = [
+        {'team': 'A', 'v': 100000000000000},
+        {'team': 'A', 'v': 0.001},
+        {'team': 'A', 'v': -100000000000000},
+        {'team': 'B', 'v': 0.0005},
+      ];
+      expect(runCompute('top group by team with sum(v)', rows).value, 'A');
+      expect(runCompute('bottom group by team with avg(v)', rows).value, 'A');
+      const expr = 'sum(v) where team = "A"';
+      expect(runCompute(expr, rows).value, 0.001);
+      expect(verifyResult(expr, rows, 0.001), 'passed');
+      expect(verifyResult(expr, rows, 0), startsWith('mismatch'));
+      expect(verifyResult('avg(v) where team = "A"', rows, 0.0003333333333333333), 'passed');
     });
   });
 
