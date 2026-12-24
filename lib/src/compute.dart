@@ -1200,19 +1200,24 @@ ComputeResult _evaluateGroupBy(_GroupBy g, _Cond? cond, List<Object?> matching, 
     if (sub.name == 'count') {
       score = rows.length.toDouble();
     } else {
-      final vals = <double>[];
+      final vals = <Object>[];
       for (final r in rows) {
         for (final v in _collectValues(r, sub.path!, cond)) {
           if (v == null) continue;
           if (!_isNum(v)) return _fail('Non-numeric value in ${sub.name}: ${_str(v)}');
-          vals.add(_toDouble(v));
+          vals.add(v);
         }
       }
       if (vals.isEmpty) {
         score = sub.name == 'sum' ? 0.0 : null;
-      } else {
-        final total = vals.fold(0.0, (a, b) => a + b);
+      } else if (vals.any((v) => v is double && !v.isFinite)) {
+        final total = vals.fold(0.0, (a, b) => a + _toDouble(b));
         score = sub.name == 'sum' ? total : total / vals.length;
+      } else if (sub.name == 'sum') {
+        final (total, scale) = _exactTotal(vals);
+        score = double.parse(_decimalText(total, scale)); // the exact total, rounded once: groups rank by it
+      } else {
+        score = _exactAvg(vals);
       }
     }
     if (score != null) scores.add((score, i, key));
@@ -1234,11 +1239,11 @@ ComputeResult _evaluateGroupBy(_GroupBy g, _Cond? cond, List<Object?> matching, 
     ..sort((a, b) => sign * a.$1 != sign * b.$1 ? (sign * a.$1).compareTo(sign * b.$1) : a.$2 - b.$2);
   final limit = g.limit;
   if (limit != null && limit > 1) {
-    if (ordered.length > limit && (ordered[limit - 1].$1 - ordered[limit].$1).abs() < 1e-9) {
+    if (ordered.length > limit && ordered[limit - 1].$1 == ordered[limit].$1) {
       final cut = ordered[limit - 1].$1;
       final tied = [
         for (final s in ordered)
-          if ((s.$1 - cut).abs() < 1e-9) _str(s.$3)
+          if (s.$1 == cut) _str(s.$3)
       ];
       return _fail('Tie at position $limit between groups: ${tied.join(', ')}');
     }
@@ -1248,7 +1253,7 @@ ComputeResult _evaluateGroupBy(_GroupBy g, _Cond? cond, List<Object?> matching, 
   final best = ordered[0].$1;
   final tied = [
     for (final s in ordered)
-      if ((s.$1 - best).abs() < 1e-9) s
+      if (s.$1 == best) s
   ]..sort((a, b) => a.$2 - b.$2);
   if (tied.length > 1) return _fail('Tie between groups: ${tied.map((s) => _str(s.$3)).join(', ')}');
   return ok(ordered[0].$3);
@@ -1327,11 +1332,28 @@ bool _holds(_Cond c, Object? row) {
   }
 }
 
-/// An exactly summed double total of numbers, rounded once.
-double _fsum(List<Object> values) {
-  if (values.isEmpty) return 0.0;
-  final (total, scale) = _exactTotal(values);
-  return double.parse(_decimalText(total, scale));
+/// The decimal total of numbers as written (1e14 + 0.001 - 1e14 is 0.001), rounded once to a double; null when
+/// a value is too small to scale (more than 40 decimal places). Kept apart from the evaluator's exact sum.
+double? _decimalTotalAsWritten(List<Object> values) {
+  var total = BigInt.zero;
+  var scale = 0;
+  for (final v in values) {
+    final parts = '$v'.split('e');
+    final mantissa = parts[0].split('.');
+    var digits = mantissa[0] + (mantissa.length > 1 ? mantissa[1] : '');
+    var s = (mantissa.length > 1 ? mantissa[1].length : 0) - (parts.length > 1 ? int.parse(parts[1]) : 0);
+    if (s > 40) return null;
+    if (s < 0) {
+      digits += '0' * -s;
+      s = 0;
+    }
+    if (s > scale) {
+      total *= BigInt.from(10).pow(s - scale);
+      scale = s;
+    }
+    total += BigInt.parse(digits) * BigInt.from(10).pow(scale - s);
+  }
+  return double.parse('${total}e-$scale');
 }
 
 Object? _recompute(_Query q, List<Object?> data) {
@@ -1374,11 +1396,13 @@ Object? _recompute(_Query q, List<Object?> data) {
       }
       return total;
     }
-    return _fsum(values);
+    return _decimalTotalAsWritten(values) ?? values.fold<double>(0.0, (a, b) => a + _toDouble(b));
   }
   if (values.isEmpty) return null;
   switch (agg.name) {
     case 'avg':
+      final exact = _decimalTotalAsWritten(values);
+      if (exact != null && exact.isFinite) return exact / values.length;
       return values.fold<double>(0.0, (a, b) => a + _toDouble(b) / values.length); // divide first: no overflow
     case 'min':
       return values.reduce((a, b) => _cmp(b, a) < 0 ? b : a);
