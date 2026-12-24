@@ -103,9 +103,26 @@ Full API & examples: **[jdogo.dev/docs/sdk/dart](https://jdogo.dev/docs/sdk/dart
 
 ---
 
+## Compute (exact answers over a table)
+
+`package:jdogo/compute.dart`: a model answers with a short query expression instead of a number, and the package evaluates it over the rows, exactly and without running model text. The same grammar, results and schema card as the Python, TypeScript and Java SDKs.
+
+```dart
+import 'package:jdogo/compute.dart';
+
+final prompt = formatComputePrompt('Total shipped amount?', rows); // schema card, not the rows
+final expr = parseComputeAnswer(modelReply); // e.g. 'sum(amount) where status = "SHIPPED"'
+final result = runCompute(expr!, rows); // exact: 0.1 + 0.2 is 0.3, totals past 2^53 keep every digit
+verifyResult(expr, rows, result.value); // 'passed', 'mismatch: ...' or 'not checked: ...'
+```
+
+A total that no number holds exactly comes back as its digits in a `String`; Infinity or NaN in an aggregate is an error ("out of range").
+
+---
+
 ## Not in this release
 
-This package is the codec. The AI helpers of the other SDKs (`ask()` and compute, the prompt builder and its instructions, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included.
+This package is the codec and compute. The other AI helpers of the other SDKs (`ask()`, the prompt builder and its instructions, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included. Compute is its own library here: call the model yourself and pass its reply to `parseComputeAnswer`.
 
 <details>
 <summary><strong>Values and type mapping</strong></summary>

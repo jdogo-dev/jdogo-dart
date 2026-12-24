@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Compute (`package:jdogo/compute.dart`):** the compute module of the Python, TypeScript and Java SDKs. `runCompute` evaluates a query expression (`count`, `count distinct`, `sum`, `avg`, `min`, `max`, `median`, group-by, `ratio`, `percent`, with `where` filters) over a list of records without running model text; `verifyResult` recomputes it with a separate, simpler evaluator (`passed`, `mismatch`, `not checked`); `generateSchemaCard`, `formatComputePrompt`, `formatRoutingPrompt`, `parseComputeAnswer`, `questionForCompute` and `isNeedRows` build the prompt and read the reply. Dart has no `ask()`, so compute is its own library.
+- **Exact sums:** each value adds as the decimal it is written as, so 0.1 + 0.2 is 0.3 and whole totals past 2^53 keep every digit. The result is a number when one holds the total exactly, else its digits as a `String`. `avg` divides the exact total, `median` takes the midpoint without overflow, and Infinity or NaN in an aggregate is an error containing "out of range". `verifyResult` recounts whole sums exactly, so a rounded total is a `mismatch`.
+- Tests run all 210 shared compute vectors and the compute instructions of spec commit `abe7adc` (`spec` submodule bumped).
+
 
 ## 3.0.2 (2026-12-08)
 
