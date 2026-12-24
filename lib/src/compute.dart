@@ -5,6 +5,7 @@
 import 'dart:collection';
 import 'dart:convert';
 
+import 'full_view.dart' show fullDataBlock;
 import 'value.dart' show compareNumbers, isNumber;
 
 /// The instruction sent before the schema card: the full grammar, group-by included.
@@ -1663,9 +1664,24 @@ String questionForCompute(String? question) {
   return stripped.isEmpty ? q : stripped;
 }
 
-/// The compute prompt: [computeInstruction], the schema card of [data], then the question.
-String formatComputePrompt(String question, Object? data) =>
-    '$computeInstruction\n\nSchema:\n${generateSchemaCard(data)}\n\nQuestion: ${questionForCompute(question)}';
+/// What a compute prompt shows of the data: [schema] (the schema card) or [full] (the data itself).
+enum ComputeView {
+  /// The schema card: row count and, per column, the type, nulls and the range or the values.
+  schema,
+
+  /// The data itself as readable JDogo, with the instruction that explains it, the row count and, from 20
+  /// rows, numbered rows. More input tokens than the schema card, but the model sees the values.
+  full,
+}
+
+/// The compute prompt: [computeInstruction], the schema card of [data] (or with [ComputeView.full], the data
+/// itself as readable JDogo), then the question. Byte for byte the text of Python's format_compute_prompt
+/// and TypeScript's and Java's formatComputePrompt with the same view.
+String formatComputePrompt(String question, Object? data, {ComputeView view = ComputeView.schema}) => switch (view) {
+      ComputeView.schema =>
+        '$computeInstruction\n\nSchema:\n${generateSchemaCard(data)}\n\nQuestion: ${questionForCompute(question)}',
+      ComputeView.full => '$computeInstruction\n\n${fullDataBlock(data)}\n\nQuestion: ${questionForCompute(question)}',
+    };
 
 /// The routing prompt: [computeRoutingInstruction], the schema card of [data], then the question. The model
 /// answers with an expression or NEED_ROWS.

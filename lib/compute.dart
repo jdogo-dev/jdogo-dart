@@ -25,6 +25,7 @@ export 'src/compute.dart'
     show
         ComputeParseException,
         ComputeResult,
+        ComputeView,
         computeInstruction,
         computeRoutingInstruction,
         exactSum,
