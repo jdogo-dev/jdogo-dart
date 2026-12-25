@@ -41,7 +41,7 @@ jobs:
           ref: ${{ steps.spec.outputs.sha }}
           path: spec
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
       - name: Check the tag matches the package version
         run: |
           VERSION="$(sed -n 's/^version: //p' pubspec.yaml)"
